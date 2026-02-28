@@ -1,0 +1,128 @@
+/* Reset and base styles for professional, border-free, mobile-friendly luxury design */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #334155 100%);
+  color: #F1F5F9;
+  min-height: 100vh;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+#root {
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Luxury Animations */
+@keyframes luxuryGlow {
+  0% { text-shadow: 0 0 10px rgba(252, 211, 77, 0.5), 0 0 20px rgba(139, 92, 246, 0.3); }
+  100% { text-shadow: 0 0 20px rgba(252, 211, 77, 0.8), 0 0 30px rgba(139, 92, 246, 0.5); }
+}
+
+@keyframes sparkle {
+  0%, 100% { transform: translateY(0) scale(1); opacity: 0.8; box-shadow: none; }
+  50% { transform: translateY(-5px) scale(1.2); opacity: 1; box-shadow: 0 0 10px #FCD34D; }
+}
+
+@keyframes gemSlide {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes elegantFade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0% { opacity: 0.15; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(1.05); }
+  100% { opacity: 0.15; transform: scale(1); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.6; }
+  50% { transform: translateY(-15px) rotate(180deg); opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Reduce motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Mobile-first responsive adjustments */
+@media (max-width: 768px) {
+  #root {
+    padding: 0;
+  }
+  
+  /* Ensure touch-friendly sizes */
+  button, input, select, a {
+    min-height: 44px;
+    font-size: 16px;
+    touch-action: manipulation;
+  }
+  
+  /* Tables scroll horizontally on mobile */
+  table {
+    min-width: 600px;
+  }
+  
+  /* Stack flex items vertically */
+  [style*="display: flex"][style*="justifyContent: space-between"],
+  [style*="display: flex"][style*="gap: 25px"] {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+
+  /* Enhanced mobile luxury: Larger text, more spacing */
+  h1, h2 { font-size: 1.8rem; }
+  .card { padding: 1.5rem; border-radius: 16px; }
+}
+
+/* Luxury Hover Effects Global */
+button:hover:not(:disabled), a:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(139,92,246,0.3) !important;
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Loading Spinner Global */
+.loading {
+  border: 3px solid rgba(252,211,77,0.3);
+  border-top: 3px solid #FCD34D;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
