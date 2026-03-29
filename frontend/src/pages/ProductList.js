@@ -1,335 +1,102 @@
-import React, { useEffect, useState, useRef } from 'react';
-import axios from 'axios';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-
-const categories = [
-  '',
-  'Necklaces',
-  'Earrings',
-  'Rings',
-  'Bracelets',
-  'Pendants',
-  'Watches',
-  'Custom Designs',
-];
+import axios from 'axios';
 
 export default function ProductList() {
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
-  const [searchInput, setSearchInput] = useState('');
-  const [error, setError] = useState('');
-  const debounceTimeout = useRef();
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchProducts();
+    const params = {};
+    if (search) params.search = search;
+    if (category) params.category = category;
+
+    setLoading(true);
+    axios.get('http://localhost:5000/api/products', { params })
+      .then(res => {
+        setProducts(res.data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+      });
   }, [search, category]);
 
-  const fetchProducts = async () => {
-    try {
-      const params = {};
-      if (search) params.search = search;
-      if (category) params.category = category;
-      const res = await axios.get('http://localhost:5000/api/products', { params });
-      setProducts(res.data);
-      setError('');
-    } catch (err) {
-      setError('Error fetching products.');
-      setProducts([]);
-    }
-  };
-
-  const handleSearchInput = (e) => {
-    setSearchInput(e.target.value);
-    if (debounceTimeout.current) clearTimeout(debounceTimeout.current);
-    debounceTimeout.current = setTimeout(() => {
-      setSearch(e.target.value);
-    }, 400);
-  };
-
-  const handleSearchKeyDown = (e) => {
-    if (e.key === 'Enter') {
-      setSearch(searchInput);
-    }
-  };
-
-  const handleSearchButton = () => {
-    setSearch(searchInput);
-  };
+  const slides = [
+    { img: "https://images.unsplash.com/photo-1602173574767-37ac01994b2a", title: "TIMELESS ELEGANCE" },
+    { img: "https://images.unsplash.com/photo-1515562141207-7a88fb9f3382", title: "CRAFTED TO SHINE" },
+    { img: "https://images.unsplash.com/photo-1605100802905-0754c5c3f9d2", title: "ETERNAL LUXURY" }
+  ];
 
   return (
-    <div 
-      style={{ 
-        maxWidth: 1400, 
-        margin: '40px auto', 
-        padding: 20, 
-        fontFamily: "'Poppins', sans-serif", 
-        background: 'linear-gradient(135deg, #0F172A, #1E293B, #334155)', 
-        minHeight: '100vh', 
-        color: '#F1F5F9',
-        position: 'relative',
-        overflow: 'hidden',
-      }}
-    >
-      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-        {[...Array(12)].map((_, i) => (
-          <div
-            key={i}
-            style={{
-              position: 'absolute',
-              width: '4px',
-              height: '4px',
-              background: '#FCD34D',
-              borderRadius: '50%',
-              opacity: 0.7,
-              animation: `float ${3 + i * 0.5}s ease-in-out infinite`,
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${i * 0.2}s`,
-            }}
-          />
-        ))}
-      </div>
-      <h2 
-        style={{ 
-          color: '#FCD34D', 
-          marginBottom: 30, 
-          textAlign: 'center', 
-          fontSize: '3rem', 
-          textShadow: '0 0 20px rgba(252,211,77,0.5)', 
-          animation: 'glow 2s infinite alternate' 
-        }}
-      >
-        ✨ Jewelora Collection ✨
-      </h2>
-      <div 
-        style={{ 
-          display: 'flex', 
-          gap: 15, 
-          marginBottom: 40, 
-          alignItems: 'center', 
-          flexWrap: 'wrap',
-          justifyContent: 'center',
-          background: 'rgba(30,41,59,0.8)',
-          padding: 20,
-          borderRadius: 20,
-          border: '1px solid rgba(139,92,246,0.2)',
-          backdropFilter: 'blur(10px)',
-        }}
-      >
-        <input
-          type="text"
-          placeholder="Search for sparkle..."
-          value={searchInput}
-          onChange={handleSearchInput}
-          onKeyDown={handleSearchKeyDown}
-          style={{ 
-            flex: 1, 
-            minWidth: 200, 
-            padding: 16, 
-            borderRadius: 12, 
-            border: '1px solid rgba(139,92,246,0.3)',
-            background: 'rgba(15,23,42,0.8)',
-            color: '#F1F5F9',
-            fontSize: '16px',
-            backdropFilter: 'blur(10px)',
-            minHeight: '44px',
-          }}
-        />
-        <button
-          onClick={handleSearchButton}
-          style={{ 
-            padding: '16px 24px', 
-            background: 'linear-gradient(45deg, #8B5CF6, #EC4899)', 
-            color: '#F1F5F9', 
-            border: 'none', 
-            borderRadius: 12, 
-            cursor: 'pointer', 
-            transition: 'all 0.3s ease',
-            minHeight: '44px',
-            fontWeight: '600',
-            boxShadow: '0 4px 15px rgba(139,92,246,0.4)',
-          }}
-          onMouseEnter={(e) => {
-            e.target.style.background = 'linear-gradient(45deg, #EC4899, #FCD34D)';
-            e.target.style.transform = 'scale(1.05)';
-          }}
-          onMouseLeave={(e) => {
-            e.target.style.background = 'linear-gradient(45deg, #8B5CF6, #EC4899)';
-            e.target.style.transform = 'scale(1)';
-          }}
-        >
-          🔍 Search
-        </button>
-        <select
-          value={category}
-          onChange={e => setCategory(e.target.value)}
-          style={{ 
-            padding: 16, 
-            borderRadius: 12, 
-            border: '1px solid rgba(139,92,246,0.3)',
-            background: 'rgba(15,23,42,0.8)',
-            color: '#F1F5F9',
-            fontSize: '16px',
-            minWidth: 150,
-            minHeight: '44px',
-            backdropFilter: 'blur(10px)',
-          }}
-        >
-          {categories.map(cat => (
-            <option key={cat} value={cat} style={{ background: 'rgba(30,41,59,0.8)', color: '#1E293B' }}>
-              {cat || 'All Categories'}
-            </option>
-          ))}
-        </select>
-      </div>
-      {error && (
-        <p style={{ color: '#F87171', marginBottom: 20, textAlign: 'center', padding: '12px 20px', background: 'rgba(248,113,113,0.1)', borderRadius: 12 }}>
-          {error}
-        </p>
-      )}
-      {products.length === 0 && !error ? (
-        <p style={{ textAlign: 'center', color: '#E5E7EB', fontSize: '1.5rem', animation: 'fadeIn 0.5s ease-out' }}>No treasures found. Refine your search! ✨</p>
-      ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 30 }}>
-          {products.map((product, index) => (
-            <div
-              key={product._id}
-              style={{
-                border: '1px solid rgba(139,92,246,0.2)',
-                borderRadius: 20,
-                padding: 20,
-                background: 'rgba(30, 41, 59, 0.95)',
-                color: '#F1F5F9',
-                position: 'relative',
-                transition: 'all 0.4s ease',
-                boxShadow: '0 8px 25px rgba(0,0,0,0.3)',
-                backdropFilter: 'blur(10px)',
-                opacity: 0,
-                animation: `slideUp 0.8s ease-out forwards`,
-                animationDelay: `${0.3 + index * 0.1}s`,
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'scale(1.02) rotate(1deg)';
-                e.currentTarget.style.boxShadow = '0 12px 35px rgba(139,92,246,0.4)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'scale(1) rotate(0deg)';
-                e.currentTarget.style.boxShadow = '0 8px 25px rgba(0,0,0,0.3)';
-              }}
-            >
-              {product.soldOut && (
-                <span
-                  style={{
-                    position: 'absolute',
-                    top: 15,
-                    right: 15,
-                    background: 'linear-gradient(45deg, #EF4444, #F87171)',
-                    color: '#F1F5F9',
-                    padding: '6px 12px',
-                    borderRadius: 20,
-                    fontWeight: 'bold',
-                    fontSize: 12,
-                    boxShadow: '0 0 10px rgba(239,68,68,0.5)',
-                    animation: 'pulse 2s infinite',
-                  }}
-                >
-                  Sold Out
-                </span>
-              )}
-              {product.images && product.images[0] ? (
-                <img
-                  src={`http://localhost:5000${product.images[0]}`}
-                  alt={product.name}
-                  style={{ 
-                    width: '100%', 
-                    height: 220, 
-                    objectFit: 'cover', 
-                    borderRadius: 16, 
-                    marginBottom: 15, 
-                    transition: 'transform 0.4s ease',
-                    boxShadow: '0 4px 15px rgba(0,0,0,0.2)',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.05)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
-                />
-              ) : (
-                <div
-                  style={{
-                    width: '100%',
-                    height: 220,
-                    background: 'linear-gradient(135deg, rgba(139,92,246,0.2), rgba(236,72,153,0.2))',
-                    borderRadius: 16,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginBottom: 15,
-                    fontSize: '14px',
-                    color: '#E5E7EB',
-                    boxShadow: 'inset 0 0 20px rgba(139,92,246,0.1)',
-                  }}
-                >
-                  ✨ Hidden Gem ✨
-                </div>
-              )}
-              <h4 style={{ margin: '10px 0', color: '#F1F5F9', fontSize: '1.2rem', fontWeight: '700' }}>{product.name}</h4>
-              <p style={{ color: '#E5E7EB', margin: '5px 0', fontSize: '14px' }}>{product.category}</p>
-              <p style={{ color: '#E5E7EB', margin: '5px 0', fontSize: '14px' }}>Material: {product.material} | Gem: {product.gemstone}</p>
-              <p style={{ fontWeight: '800', color: '#EC4899', margin: '10px 0', fontSize: '1.3rem' }}>${product.price}</p>
-              <Link
-                to={`/product/${product._id}`}
-                style={{
-                  display: 'inline-block',
-                  width: '100%',
-                  padding: '12px',
-                  background: 'linear-gradient(45deg, #8B5CF6, #EC4899)',
-                  color: '#F1F5F9',
-                  textDecoration: 'none',
-                  borderRadius: 12,
-                  marginTop: 15,
-                  transition: 'all 0.3s ease',
-                  textAlign: 'center',
-                  fontWeight: '600',
-                  boxShadow: '0 4px 15px rgba(139,92,246,0.4)',
-                  minHeight: '44px',
-                }}
-                onMouseEnter={(e) => {
-                  e.target.style.background = 'linear-gradient(45deg, #EC4899, #FCD34D)';
-                  e.target.style.transform = 'scale(1.02)';
-                }}
-                onMouseLeave={(e) => {
-                  e.target.style.background = 'linear-gradient(45deg, #8B5CF6, #EC4899)';
-                  e.target.style.transform = 'scale(1)';
-                }}
-              >
-                Discover ✨
-              </Link>
+    <div style={{ background: 'var(--bg-primary)', minHeight: '100vh' }}>
+      {/* Hero Auto Slider */}
+      <div style={{ height: '100vh', overflow: 'hidden', position: 'relative', marginTop: '-104px' }}>
+        <div style={{ display: 'flex', width: '300%', height: '100%', animation: 'slideAnim 18s cubic-bezier(0.645, 0.045, 0.355, 1) infinite' }}>
+          {slides.map((s, i) => (
+            <div key={i} style={{ width: '33.33%', position: 'relative' }}>
+              <img src={s.img} alt={s.title} style={{ width: '100%', height: '100%', objectFit: 'cover', filter: 'brightness(0.4)' }} />
+              <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', textAlign: 'center', width: '100%' }}>
+                <h1 className="heading-luxury animate-fade-up" style={{ fontSize: 'clamp(3rem, 8vw, 6rem)', letterSpacing: '8px', textTransform: 'uppercase', color: 'var(--text-primary)', margin: '0 0 40px 0', textShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
+                  {s.title}
+                </h1>
+                <Link to="/custom-order" className="btn-gold animate-fade-up" style={{ animationDelay: '0.3s', padding: '16px 40px', fontSize: '15px' }}>
+                  SHOP NOW
+                </Link>
+              </div>
             </div>
           ))}
         </div>
-      )}
+      </div>
+
+      {/* Product Grid */}
+      <div className="container" style={{ padding: '80px 5% 120px' }}>
+        <div style={{ textAlign: 'center', marginBottom: '60px' }}>
+          <h2 className="heading-luxury" style={{ fontSize: '32px', letterSpacing: '4px', textTransform: 'uppercase' }}>Signature Collection</h2>
+          <div style={{ width: '60px', height: '2px', background: 'var(--accent-gold)', margin: '20px auto 0' }}></div>
+        </div>
+
+        {loading ? (
+          <div className="flex-center" style={{ minHeight: '300px' }}>
+            <div className="spinner"></div>
+          </div>
+        ) : (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '40px' }}>
+            {products.length > 0 ? products.map((p, i) => (
+              <Link key={p._id} to={`/product/${p._id}`} style={{ textDecoration: 'none' }}>
+                <div className="product-card" style={{ animationDelay: `${i * 0.1}s` }}>
+                  <div className="product-img-wrapper">
+                    {p.images && p.images[0] ? (
+                      <img src={`http://localhost:5000${p.images[0]}`} alt={p.name} className="product-img" />
+                    ) : (
+                      <div className="product-img flex-center" style={{ background: 'var(--bg-tertiary)' }}>No Image</div>
+                    )}
+                  </div>
+                  <div style={{ padding: '24px', textAlign: 'center' }}>
+                    <h3 style={{ fontSize: '18px', fontWeight: '500', marginBottom: '8px', color: 'var(--text-primary)', letterSpacing: '1px' }}>{p.name}</h3>
+                    <div style={{ color: 'var(--accent-gold)', fontSize: '18px', fontWeight: '600', marginBottom: '8px' }}>LKR {p.price.toLocaleString()}</div>
+                    <div className="text-muted" style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '1px' }}>{p.material} • {p.gemstone}</div>
+                  </div>
+                </div>
+              </Link>
+            )) : (
+              <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '60px', color: 'var(--text-secondary)' }}>
+                No products found.
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
       <style>{`
-        @keyframes glow {
-          from { text-shadow: 0 0 10px rgba(252,211,77,0.5); }
-          to { text-shadow: 0 0 20px rgba(252,211,77,0.8); }
-        }
-        @keyframes slideUp {
-          from { transform: translateY(30px); opacity: 0; }
-          to { transform: translateY(0); opacity: 1; }
-        }
-        @keyframes float {
-          0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.7; }
-          50% { transform: translateY(-15px) rotate(180deg); opacity: 1; }
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        @media (max-width: 768px) {
-          div[style*="grid-template-columns"] { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
-          h2 { fontSize: 2rem; }
-          div[style*="flex: 1, minWidth: 200"] { minWidth: 100%; }
-          input[style*="minWidth: 200"] { minWidth: 100%; margin-bottom: 10px; }
+        @keyframes slideAnim {
+          0%, 25% { transform: translateX(0); }
+          33.33%, 58% { transform: translateX(-33.33%); }
+          66.66%, 91% { transform: translateX(-66.66%); }
+          100% { transform: translateX(0); }
         }
       `}</style>
     </div>

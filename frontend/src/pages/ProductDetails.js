@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../contexts/AuthContext';
@@ -7,7 +7,7 @@ export default function ProductDetails() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [quantity, setQuantity] = useState(1);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0); // For carousel
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const { user, token, login } = useContext(AuthContext);
@@ -17,25 +17,18 @@ export default function ProductDetails() {
     const fetchProduct = async () => {
       try {
         const res = await axios.get(`http://localhost:5000/api/products/${id}`);
-        const found = res.data;
-        if (!found) {
+        if (!res.data) {
           setError('Product not found');
           return;
         }
-        setProduct(found);
+        setProduct(res.data);
       } catch (err) {
         console.error('Error fetching product:', err);
         setError(err.response?.data?.error || 'Error fetching product details.');
       }
     };
-
     fetchProduct();
   }, [id]);
-
-  // Carousel Navigation
-  const nextImage = () => setCurrentImageIndex((prev) => (prev + 1) % (product?.images?.length || 1));
-  const prevImage = () => setCurrentImageIndex((prev) => (prev - 1 + (product?.images?.length || 1)) % (product?.images?.length || 1));
-  const goToImage = (index) => setCurrentImageIndex(index);
 
   const addToCart = async () => {
     if (!user) {
@@ -43,7 +36,7 @@ export default function ProductDetails() {
       setTimeout(() => navigate('/login'), 1500);
       return;
     }
-    if (quantity < 1 || quantity > 10) { // Validation: Max 10 qty
+    if (quantity < 1 || quantity > 10) {
       setMessage('Quantity must be between 1 and 10');
       return;
     }
@@ -65,11 +58,10 @@ export default function ProductDetails() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setMessage('Added to cart! ✨');
-      const updatedUser = { ...user, cart: res.data.cart };
-      login({ user: updatedUser, token });
+      login({ user: { ...user, cart: res.data.cart }, token });
       setTimeout(() => setMessage(''), 3000);
     } catch (err) {
-      console.error('Error adding to cart:', err);
+      console.error(err);
       setMessage(err.response?.data?.error || 'Error adding to cart');
     }
   };
@@ -96,427 +88,133 @@ export default function ProductDetails() {
         await axios.put('http://localhost:5000/api/profile/cart', { cart }, {
           headers: { Authorization: `Bearer ${token}` },
         });
-        const updatedUser = { ...user, cart };
-        login({ user: updatedUser, token });
+        login({ user: { ...user, cart }, token });
       }
       navigate('/cart');
     } catch (err) {
-      console.error('Error buying product:', err);
+      console.error(err);
       setMessage(err.response?.data?.error || 'Error buying product');
     }
   };
 
   if (error) {
     return (
-      <div style={{ textAlign: 'center', marginTop: 40, color: '#F87171', fontSize: '1.5rem', animation: 'elegantFade 0.5s ease-out' }}>
-        {error}
+      <div className="container flex-center" style={{ minHeight: '60vh', flexDirection: 'column' }}>
+        <div style={{ padding: '30px', background: 'rgba(248, 113, 113, 0.1)', border: '1px solid #F87171', color: '#F87171', borderRadius: '8px', fontSize: '18px' }}>
+          {error}
+        </div>
       </div>
     );
   }
 
   if (!product) {
     return (
-      <div style={{ textAlign: 'center', marginTop: 40, color: '#E5E7EB', fontSize: '1.5rem', animation: 'elegantFade 0.5s ease-out' }}>
-        Loading luxury details...
+      <div className="container flex-center" style={{ minHeight: '60vh' }}>
+        <div className="spinner"></div>
       </div>
     );
   }
 
-  const totalPrice = product.price * quantity;
+  const images = product.images && product.images.length > 0 ? product.images : [null];
 
   return (
-    <div
-      style={{
-        maxWidth: 1200,
-        margin: '40px auto',
-        padding: 40,
-        fontFamily: "'Poppins', sans-serif",
-        background: 'linear-gradient(135deg, rgba(15,23,42,0.95), rgba(30,41,59,0.95))',
-        borderRadius: 24,
-        boxShadow: '0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(139,92,246,0.1)',
-        border: '1px solid rgba(139,92,246,0.2)',
-        backdropFilter: 'blur(20px)',
-        color: '#F1F5F9',
-        position: 'relative',
-        overflow: 'hidden',
-        animation: 'elegantFade 0.8s ease-out',
-      }}
-    >
-      {/* Luxury Background Sparkle */}
-      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 0 }}>
-        {[...Array(15)].map((_, i) => (
-          <div
-            key={i}
-            style={{
-              position: 'absolute',
-              width: '2px',
-              height: '2px',
-              background: '#FCD34D',
-              borderRadius: '50%',
-              opacity: 0.8,
-              animation: `sparkle ${2 + i * 0.5}s ease-in-out infinite`,
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${i * 0.1}s`,
-            }}
-          />
-        ))}
-      </div>
+    <div className="container" style={{ padding: '60px 5%', maxWidth: '1200px' }}>
 
-      <h1 
-        style={{ 
-          color: '#FCD34D', 
-          marginBottom: 30, 
-          fontSize: '3rem', 
-          textAlign: 'center', 
-          fontWeight: '800', 
-          letterSpacing: '2px',
-          textShadow: '0 0 20px rgba(252,211,77,0.6)',
-          animation: 'luxuryGlow 3s infinite alternate',
-          position: 'relative',
-          zIndex: 1,
-        }}
-      >
-        {product.name}
-      </h1>
-
-      {product.soldOut && (
-        <div 
-          style={{
-            position: 'absolute',
-            top: 20,
-            right: 20,
-            background: 'linear-gradient(45deg, #EF4444, #F87171)',
-            color: '#F1F5F9',
-            padding: '10px 20px',
-            borderRadius: 30,
-            fontWeight: '700',
-            fontSize: '14px',
-            boxShadow: '0 0 15px rgba(239,68,68,0.5)',
-            animation: 'pulse 2s infinite',
-            zIndex: 1,
-          }}
-        >
-          Sold Out ✨
+      {message && (
+        <div className="glass-panel animate-fade-up" style={{ padding: '16px 24px', borderRadius: '4px', marginBottom: '30px', borderLeft: message.includes('Added') ? '4px solid var(--accent-gold)' : '4px solid #F87171', position: 'fixed', top: '100px', right: '5%', zIndex: 1100 }}>
+          {message}
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: 40, flexWrap: 'wrap', justifyContent: 'center', position: 'relative', zIndex: 1 }}>
-        {/* Image Carousel */}
-        <div style={{ flex: 1, minWidth: 300, maxWidth: 500 }}>
-          <div
-            style={{
-              position: 'relative',
-              width: '100%',
-              height: 400,
-              borderRadius: 20,
-              overflow: 'hidden',
-              boxShadow: '0 15px 40px rgba(0,0,0,0.3), inset 0 0 20px rgba(252,211,77,0.1)',
-              animation: 'gemSlide 0.6s ease-out',
-            }}
-          >
-            {product.images && product.images.length > 0 ? (
-              <>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '60px', alignItems: 'start' }}>
+        {/* Images Column */}
+        <div className="animate-fade-up">
+          <div className="glass-panel" style={{ padding: '10px', borderRadius: '12px', marginBottom: '20px' }}>
+            <div style={{ position: 'relative', width: '100%', paddingBottom: '120%', overflow: 'hidden', borderRadius: '8px', background: 'var(--bg-tertiary)' }}>
+              {images[currentImageIndex] ? (
                 <img
-                  src={`http://localhost:5000${product.images[currentImageIndex]}`}
-                  alt={`${product.name} - Image ${currentImageIndex + 1}`}
-                  loading="lazy"
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    transition: 'transform 0.5s ease',
-                    cursor: 'pointer',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.05)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
-                  onClick={nextImage} // Click to next
+                  src={`http://localhost:5000${images[currentImageIndex]}`}
+                  alt={product.name}
+                  style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }}
                 />
-                {/* Carousel Indicators */}
-                {product.images.length > 1 && (
-                  <div style={{ position: 'absolute', bottom: 15, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 8 }}>
-                    {product.images.map((_, index) => (
-                      <button
-                        key={index}
-                        onClick={() => goToImage(index)}
-                        style={{
-                          width: 12,
-                          height: 12,
-                          borderRadius: '50%',
-                          background: index === currentImageIndex ? '#FCD34D' : 'rgba(252,211,77,0.3)',
-                          border: 'none',
-                          cursor: 'pointer',
-                          transition: 'all 0.3s ease',
-                          boxShadow: index === currentImageIndex ? '0 0 10px rgba(252,211,77,0.8)' : 'none',
-                        }}
-                      />
-                    ))}
-                  </div>
-                )}
-                {/* Navigation Arrows */}
-                {product.images.length > 1 && (
-                  <>
-                    <button
-                      onClick={prevImage}
-                      style={{
-                        position: 'absolute',
-                        top: '50%',
-                        left: 10,
-                        transform: 'translateY(-50%)',
-                        background: 'rgba(139,92,246,0.7)',
-                        color: '#F1F5F9',
-                        border: 'none',
-                        borderRadius: '50%',
-                        width: 40,
-                        height: 40,
-                        cursor: 'pointer',
-                        fontSize: '18px',
-                        transition: 'all 0.3s ease',
-                        boxShadow: '0 4px 15px rgba(139,92,246,0.3)',
-                      }}
-                      onMouseEnter={(e) => (e.target.style.background = 'rgba(139,92,246,0.9)')}
-                      onMouseLeave={(e) => (e.target.style.background = 'rgba(139,92,246,0.7)')}
-                    >
-                      ‹
-                    </button>
-                    <button
-                      onClick={nextImage}
-                      style={{
-                        position: 'absolute',
-                        top: '50%',
-                        right: 10,
-                        transform: 'translateY(-50%)',
-                        background: 'rgba(139,92,246,0.7)',
-                        color: '#F1F5F9',
-                        border: 'none',
-                        borderRadius: '50%',
-                        width: 40,
-                        height: 40,
-                        cursor: 'pointer',
-                        fontSize: '18px',
-                        transition: 'all 0.3s ease',
-                        boxShadow: '0 4px 15px rgba(139,92,246,0.3)',
-                      }}
-                      onMouseEnter={(e) => (e.target.style.background = 'rgba(139,92,246,0.9)')}
-                      onMouseLeave={(e) => (e.target.style.background = 'rgba(139,92,246,0.7)')}
-                    >
-                      ›
-                    </button>
-                  </>
-                )}
-              </>
-            ) : (
-              <div
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  background: 'linear-gradient(135deg, rgba(139,92,246,0.2), rgba(236,72,153,0.2))',
-                  borderRadius: 20,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '18px',
-                  color: '#E5E7EB',
-                  boxShadow: 'inset 0 0 20px rgba(139,92,246,0.1)',
-                  animation: 'luxuryGlow 2s infinite alternate',
-                }}
-              >
-                ✨ Envision the Elegance ✨
-              </div>
-            )}
+              ) : (
+                <div className="flex-center" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', color: 'var(--text-secondary)' }}>No Image</div>
+              )}
+            </div>
           </div>
-          {/* Thumbnails */}
-          {product.images && product.images.length > 1 && (
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 15, overflowX: 'auto', padding: '10px 0' }}>
-              {product.images.map((img, index) => (
-                <img
-                  key={index}
-                  src={`http://localhost:5000${img}`}
-                  alt={`${product.name} - Thumbnail ${index + 1}`}
-                  loading="lazy"
+
+          {images.length > 1 && (
+            <div style={{ display: 'flex', gap: '12px', overflowX: 'auto', paddingBottom: '10px' }}>
+              {images.map((img, i) => (
+                <div
+                  key={i}
+                  onClick={() => setCurrentImageIndex(i)}
                   style={{
-                    width: 60,
-                    height: 60,
-                    objectFit: 'cover',
-                    borderRadius: 8,
-                    cursor: 'pointer',
-                    opacity: index === currentImageIndex ? 1 : 0.5,
-                    transition: 'all 0.3s ease',
-                    boxShadow: index === currentImageIndex ? '0 0 10px rgba(252,211,77,0.8)' : 'none',
-                    border: index === currentImageIndex ? '2px solid #FCD34D' : 'none',
+                    width: '80px', height: '80px', borderRadius: '8px', overflow: 'hidden', cursor: 'pointer', flexShrink: 0,
+                    border: currentImageIndex === i ? '2px solid var(--accent-gold)' : '2px solid transparent',
+                    background: 'var(--bg-tertiary)', opacity: currentImageIndex === i ? 1 : 0.6, transition: 'all 0.3s ease'
                   }}
-                  onClick={() => goToImage(index)}
-                />
+                >
+                  {img && <img src={`http://localhost:5000${img}`} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                </div>
               ))}
             </div>
           )}
         </div>
 
-        {/* Product Info */}
-        <div style={{ flex: 1, minWidth: 300, padding: '20px 0', zIndex: 1 }}>
-          <div style={{ margin: '15px 0', color: '#E5E7EB', fontSize: '16px', lineHeight: 1.6 }}>
-            <span style={{ color: '#FCD34D', fontWeight: '600' }}>Category:</span> {product.category}
+        {/* Details Column */}
+        <div className="animate-fade-up" style={{ animationDelay: '0.2s' }}>
+          <h1 className="heading-luxury" style={{ fontSize: '38px', marginBottom: '16px', letterSpacing: '1px' }}>{product.name}</h1>
+          <div style={{ fontSize: '24px', fontWeight: '600', color: 'var(--accent-gold)', marginBottom: '30px' }}>
+            {product.soldOut ? 'SOLD OUT' : `LKR ${product.price?.toLocaleString()}`}
           </div>
-          <div style={{ margin: '15px 0', color: '#E5E7EB', fontSize: '16px', lineHeight: 1.6 }}>
-            <span style={{ color: '#FCD34D', fontWeight: '600' }}>Material:</span> {product.material}
+
+          <div className="glass-panel" style={{ padding: '24px', borderRadius: '8px', marginBottom: '30px' }}>
+            <p style={{ lineHeight: '1.8', color: 'var(--text-secondary)', marginBottom: '24px', fontSize: '15px' }}>
+              {product.description || "A masterfully crafted piece displaying timeless elegance and superior artistry."}
+            </p>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <div>
+                <span style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '1px' }}>Material</span>
+                <div style={{ fontSize: '15px', fontWeight: '500', marginTop: '4px' }}>{product.material}</div>
+              </div>
+              <div>
+                <span style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '1px' }}>Gemstone</span>
+                <div style={{ fontSize: '15px', fontWeight: '500', marginTop: '4px' }}>{product.gemstone}</div>
+              </div>
+              <div style={{ gridColumn: '1 / -1' }}>
+                <span style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '1px' }}>Stock Status</span>
+                <div style={{ fontSize: '15px', fontWeight: '500', marginTop: '4px', color: product.soldOut ? '#F87171' : '#34D399' }}>
+                  {product.soldOut ? 'Out of Stock' : 'In Stock'}
+                </div>
+              </div>
+            </div>
           </div>
-          <div style={{ margin: '15px 0', color: '#E5E7EB', fontSize: '16px', lineHeight: 1.6 }}>
-            <span style={{ color: '#FCD34D', fontWeight: '600' }}>Gemstone:</span> {product.gemstone}
-          </div>
-          <div style={{ margin: '20px 0', fontSize: '24px', color: '#EC4899', fontWeight: '800', textShadow: '0 0 10px rgba(236,72,153,0.5)' }}>
-            ${product.price}
-            {quantity > 1 && (
-              <span style={{ fontSize: '18px', color: '#E5E7EB', marginLeft: 10 }}>
-                (Total: ${totalPrice})
-              </span>
-            )}
-          </div>
-          <div style={{ margin: '20px 0', color: '#E5E7EB', fontSize: '16px', lineHeight: 1.7, textAlign: 'justify' }}>
-            {product.description || 'A timeless piece crafted with unparalleled elegance and sparkle.'}
-          </div>
-          <div style={{ margin: '20px 0', display: 'flex', alignItems: 'center', gap: 15 }}>
-            <label style={{ fontWeight: '600', color: '#FCD34D', minWidth: 80, fontSize: '16px' }}>Quantity:</label>
-            <input
-              type="number"
-              min="1"
-              max="10"
-              value={quantity}
-              onChange={(e) => setQuantity(Math.max(1, Math.min(10, Number(e.target.value))))} // Validation
-              style={{
-                padding: 12,
-                borderRadius: 12,
-                border: '1px solid rgba(139,92,246,0.3)',
-                width: '80px',
-                fontSize: '16px',
-                background: 'rgba(30,41,59,0.8)',
-                color: '#F1F5F9',
-                transition: 'all 0.3s ease',
-                backdropFilter: 'blur(10px)',
-                minHeight: '44px',
-                textAlign: 'center',
-              }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = '#FCD34D')}
-              onBlur={(e) => (e.currentTarget.style.borderColor = 'rgba(139,92,246,0.3)')}
-            />
-          </div>
-          <div style={{ marginTop: 30, display: 'flex', gap: 15, flexWrap: 'wrap', justifyContent: 'center' }}>
-            <button
-              onClick={addToCart}
-              disabled={product.soldOut || quantity < 1}
-              style={{
-                padding: '16px 32px',
-                background: product.soldOut ? 'rgba(75,85,99,0.5)' : 'linear-gradient(135deg, #8B5CF6, #EC4899)',
-                color: '#F1F5F9',
-                border: 'none',
-                borderRadius: 20,
-                fontSize: '16px',
-                cursor: product.soldOut ? 'not-allowed' : 'pointer',
-                transition: 'all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
-                boxShadow: product.soldOut ? 'none' : '0 8px 25px rgba(139,92,246,0.4)',
-                minHeight: '48px',
-                fontWeight: '700',
-                letterSpacing: '1px',
-                position: 'relative',
-                overflow: 'hidden',
-              }}
-              onMouseEnter={(e) => {
-                if (!product.soldOut) {
-                  e.currentTarget.style.background = 'linear-gradient(135deg, #EC4899, #FCD34D)';
-                  e.currentTarget.style.transform = 'translateY(-3px) scale(1.02)';
-                  e.currentTarget.style.boxShadow = '0 12px 35px rgba(139,92,246,0.6)';
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!product.soldOut) {
-                  e.currentTarget.style.background = 'linear-gradient(135deg, #8B5CF6, #EC4899)';
-                  e.currentTarget.style.transform = 'translateY(0) scale(1)';
-                  e.currentTarget.style.boxShadow = '0 8px 25px rgba(139,92,246,0.4)';
-                }
-              }}
-            >
-              Add to Cart ✨
-            </button>
-            <button
-              onClick={buyNow}
-              disabled={product.soldOut || quantity < 1}
-              style={{
-                padding: '16px 32px',
-                background: product.soldOut ? 'rgba(75,85,99,0.5)' : 'linear-gradient(135deg, #FCD34D, #EC4899)',
-                color: '#1E293B',
-                border: 'none',
-                borderRadius: 20,
-                fontSize: '16px',
-                cursor: product.soldOut ? 'not-allowed' : 'pointer',
-                transition: 'all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
-                boxShadow: product.soldOut ? 'none' : '0 8px 25px rgba(252,211,77,0.4)',
-                minHeight: '48px',
-                fontWeight: '700',
-                letterSpacing: '1px',
-                position: 'relative',
-                overflow: 'hidden',
-              }}
-              onMouseEnter={(e) => {
-                if (!product.soldOut) {
-                  e.currentTarget.style.background = 'linear-gradient(135deg, #EC4899, #8B5CF6)';
-                  e.currentTarget.style.transform = 'translateY(-3px) scale(1.02)';
-                  e.currentTarget.style.boxShadow = '0 12px 35px rgba(252,211,77,0.6)';
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!product.soldOut) {
-                  e.currentTarget.style.background = 'linear-gradient(135deg, #FCD34D, #EC4899)';
-                  e.currentTarget.style.transform = 'translateY(0) scale(1)';
-                  e.currentTarget.style.boxShadow = '0 8px 25px rgba(252,211,77,0.4)';
-                }
-              }}
-            >
-              Buy Now 💎
-            </button>
-          </div>
-          {message && (
-            <div
-              style={{
-                color: message.includes('Added') ? '#FCD34D' : message.includes('login') ? '#FBBF24' : '#F87171',
-                marginTop: 20,
-                fontSize: '15px',
-                textAlign: 'center',
-                padding: '12px 20px',
-                background: message.includes('Added') ? 'rgba(252,211,77,0.1)' : message.includes('login') ? 'rgba(251,191,36,0.1)' : 'rgba(248,113,113,0.1)',
-                borderRadius: 12,
-                border: `1px solid ${message.includes('Added') ? 'rgba(252,211,77,0.3)' : message.includes('login') ? 'rgba(251,191,36,0.3)' : 'rgba(248,113,113,0.3)'}`,
-                animation: 'elegantFade 0.5s ease-out',
-                boxShadow: '0 4px 15px rgba(0,0,0,0.2)',
-              }}
-            >
-              {message}
+
+          {!product.soldOut && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                <span style={{ fontSize: '14px', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '1px' }}>Quantity</span>
+                <div className="flex-center" style={{ border: '1px solid var(--border-light)', borderRadius: '4px', overflow: 'hidden' }}>
+                  <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="flex-center" style={{ width: '40px', height: '40px', border: 'none', background: 'var(--bg-tertiary)', color: 'white', cursor: 'pointer', fontSize: '18px' }}>-</button>
+                  <div className="flex-center" style={{ width: '50px', height: '40px', background: 'var(--bg-secondary)', fontSize: '16px', fontWeight: '600' }}>{quantity}</div>
+                  <button onClick={() => setQuantity(Math.min(10, quantity + 1))} className="flex-center" style={{ width: '40px', height: '40px', border: 'none', background: 'var(--bg-tertiary)', color: 'white', cursor: 'pointer', fontSize: '18px' }}>+</button>
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginTop: '10px' }}>
+                <button onClick={addToCart} className="btn-outline" style={{ padding: '16px', width: '100%' }}>
+                  Add to Cart
+                </button>
+                <button onClick={buyNow} className="btn-gold" style={{ padding: '16px', width: '100%' }}>
+                  Buy Now
+                </button>
+              </div>
             </div>
           )}
         </div>
       </div>
-
-      <style>{`
-        @keyframes luxuryGlow {
-          0% { text-shadow: 0 0 10px rgba(252,211,77,0.5), 0 0 20px rgba(139,92,246,0.3); }
-          100% { text-shadow: 0 0 20px rgba(252,211,77,0.8), 0 0 30px rgba(139,92,246,0.5); }
-        }
-        @keyframes gemSlide {
-          from { opacity: 0; transform: translateY(20px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes sparkle {
-          0%, 100% { transform: translateY(0) scale(1); opacity: 0.8; }
-          50% { transform: translateY(-5px) scale(1.2); opacity: 1; box-shadow: 0 0 10px #FCD34D; }
-        }
-        @keyframes elegantFade {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @media (max-width: 768px) {
-          div[style*="display: 'flex', gap: 40"] { flex-direction: column; gap: 20px; }
-          img[style*="height: 400"] { height: 300px; }
-          button { width: 100%; margin-bottom: 10px; min-height: 48px; }
-        }
-      `}</style>
     </div>
   );
 }

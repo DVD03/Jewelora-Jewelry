@@ -180,125 +180,22 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        background: 'linear-gradient(135deg, #0F172A, #1E293B, #334155)',
-        padding: '60px 20px',
-        position: 'relative',
-        overflow: 'hidden',
-        animation: 'fadeIn 1.2s ease-in-out',
-        border: 'none', // No border
-      }}
-    >
-      <div
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
-          background: 'radial-gradient(circle, rgba(139,92,246,0.15) 0%, transparent 70%)',
-          pointerEvents: 'none',
-          zIndex: 0,
-          animation: 'pulse 4s infinite ease-in-out',
-        }}
-      />
-      {/* Floating particles */}
-      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 0 }}>
-        {[...Array(8)].map((_, i) => (
-          <div
-            key={i}
-            style={{
-              position: 'absolute',
-              width: '3px',
-              height: '3px',
-              background: '#FCD34D',
-              borderRadius: '50%',
-              opacity: 0.6,
-              animation: `float ${3 + i * 0.5}s ease-in-out infinite`,
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${i * 0.4}s`,
-            }}
-          />
-        ))}
-      </div>
-      <div
-        style={{
-          maxWidth: 1200,
-          margin: '0 auto',
-          padding: 30,
-          fontFamily: "'Poppins', sans-serif",
-          background: 'rgba(15, 23, 42, 0.95)',
-          backdropFilter: 'blur(20px)',
-          borderRadius: 20,
-          boxShadow: '0 20px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(252,211,77,0.1)',
-          border: '1px solid rgba(139,92,246,0.2)',
-          position: 'relative',
-          zIndex: 1,
-          transform: 'translateY(20px)',
-          opacity: 0,
-          animation: 'slideUp 0.8s ease-out forwards',
-        }}
-      >
-        <h2
-          style={{
-            color: '#FCD34D',
-            marginBottom: 25,
-            fontSize: '32px',
-            fontWeight: '800',
-            textAlign: 'center',
-            letterSpacing: '1px',
-            transition: 'color 0.3s ease',
-            textShadow: '0 0 15px rgba(252, 211, 77, 0.5)',
-            animation: 'glow 2s infinite alternate',
-          }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = '#EC4899')}
-          onMouseLeave={(e) => (e.currentTarget.style.color = '#FCD34D')}
-        >
+    <div className="flex-center" style={{ minHeight: '100vh', padding: '60px 20px', flexDirection: 'column' }}>
+      <div className="glass-panel animate-fade-up" style={{ maxWidth: '1200px', width: '100%', padding: '40px', borderRadius: '20px' }}>
+        <h2 className="heading-luxury animate-glow" style={{ fontSize: '32px', textAlign: 'center', marginBottom: '30px' }}>
           Jewelora Admin Dashboard
         </h2>
-        <div
-          style={{
-            marginBottom: 30,
-            display: 'flex',
-            gap: 15,
-            justifyContent: 'center',
-            flexWrap: 'wrap',
-            transform: 'translateY(20px)',
-            opacity: 0,
-            animation: 'slideUp 0.8s ease-out forwards',
-            animationDelay: '0.2s',
-          }}
-        >
+        <div style={{ marginBottom: '30px', display: 'flex', gap: '15px', justifyContent: 'center', flexWrap: 'wrap' }}>
           {['products', 'users', 'orders', 'custom-orders'].map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
+              className={tab === t ? 'btn-gold' : 'btn-outline'}
               style={{
                 padding: '12px 30px',
-                background: tab === t ? 'linear-gradient(45deg, #8B5CF6, #EC4899)' : 'rgba(30, 41, 59, 0.8)',
-                color: tab === t ? '#F1F5F9' : '#E5E7EB',
-                border: '1px solid rgba(139,92,246,0.3)',
-                borderRadius: 12,
-                cursor: 'pointer',
-                fontSize: '16px',
-                fontWeight: '700',
-                transition: 'all 0.3s ease',
-                boxShadow: tab === t ? '0 4px 15px rgba(139,92,246,0.5)' : '0 2px 5px rgba(0,0,0,0.2)',
-                backdropFilter: 'blur(10px)',
-                minHeight: '44px', // Touch-friendly
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = tab === t ? 'linear-gradient(45deg, #EC4899, #FCD34D)' : 'rgba(51, 65, 85, 0.8)';
-                e.currentTarget.style.transform = 'scale(1.05)';
-                e.currentTarget.style.boxShadow = '0 6px 20px rgba(139,92,246,0.6)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = tab === t ? 'linear-gradient(45deg, #8B5CF6, #EC4899)' : 'rgba(30, 41, 59, 0.8)';
-                e.currentTarget.style.transform = 'scale(1)';
-                e.currentTarget.style.boxShadow = tab === t ? '0 4px 15px rgba(139,92,246,0.5)' : '0 2px 5px rgba(0,0,0,0.2)';
+                borderRadius: '12px',
+                fontSize: '15px',
+                fontWeight: '600',
               }}
             >
               {t.charAt(0).toUpperCase() + t.slice(1).replace('-', ' ')}

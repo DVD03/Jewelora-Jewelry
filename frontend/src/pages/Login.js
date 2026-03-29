@@ -1,5 +1,4 @@
-// Updated src/pages/Login.jsx
-import React, { useState, useEffect, useRef, useContext } from 'react';
+import React, { useState, useEffect, useContext, useRef } from 'react';
 import axios from 'axios';
 import { AuthContext } from '../contexts/AuthContext';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
@@ -55,81 +54,70 @@ export default function Login() {
 
   if (needsVerification) {
     return (
-      <div
-        style={{
-          minHeight: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: 'linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #334155 100%)',
-          padding: 20,
-          fontFamily: "'Poppins', sans-serif",
-          color: '#F1F5F9',
-        }}
-      >
-        <div
-          style={{
-            maxWidth: 420,
-            width: '100%',
-            padding: 40,
-            borderRadius: 24,
-            background: 'rgba(15, 23, 42, 0.95)',
-            backdropFilter: 'blur(20px)',
-            border: '1px solid rgba(139,92,246,0.2)',
-            boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
-            textAlign: 'center',
-          }}
-        >
-          <h2 style={{ color: '#FCD34D', marginBottom: 20, fontSize: '24px' }}>Email Verification Required</h2>
-          <p style={{ color: '#E5E7EB', marginBottom: 20 }}>Please verify your email: {verificationEmail}</p>
-          <p style={{ color: '#FBBF24', marginBottom: 20 }}>Check your email for OTP or resend below.</p>
-          <button
-            onClick={handleResendOTP}
-            style={{
-              width: '100%',
-              padding: 16,
-              background: 'linear-gradient(45deg, #8B5CF6, #EC4899)',
-              color: '#F1F5F9',
-              border: 'none',
-              borderRadius: 16,
-              cursor: 'pointer',
-              fontSize: 16,
-              minHeight: '48px',
-            }}
-          >
+      <div className="flex-center" style={{ minHeight: '80vh', padding: '20px' }}>
+        <div className="glass-panel animate-fade-up" style={{ maxWidth: '450px', width: '100%', padding: '40px', borderRadius: '12px', textAlign: 'center' }}>
+          <h2 className="heading-luxury" style={{ color: 'var(--accent-gold)', marginBottom: '20px', fontSize: '28px' }}>Verification Required</h2>
+          <p className="text-muted" style={{ marginBottom: '20px' }}>Please verify your email: {verificationEmail}</p>
+          <p className="text-muted" style={{ marginBottom: '30px', color: '#FCD34D' }}>Check your email for the OTP or resend below.</p>
+          <button onClick={handleResendOTP} className="btn-gold" style={{ width: '100%', padding: '14px', marginBottom: '20px' }}>
             Resend OTP
           </button>
-          <p style={{ marginTop: 20, color: '#9CA3AF', fontSize: '14px' }}>
-            Didn't receive? <Link to="/register" style={{ color: '#FCD34D' }}>Register Again</Link>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>
+            Didn't receive it? <Link to="/register" style={{ color: 'var(--accent-gold)' }}>Register Again</Link>
           </p>
         </div>
       </div>
     );
   }
 
-  // Original login form...
-  // (Keep the existing login form code, but add enhanced validation similar to register)
-  // For brevity, assume the form is updated with real-time validation like in Register.jsx
-  // Full form code would be similar, with handleChange for username/password validation.
-
   return (
-    // Existing JSX with added real-time error display
-    <div
-      style={{
-        minHeight: '100vh',
-        background: 'linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #334155 100%)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '20px',
-        fontFamily: "'Poppins', sans-serif",
-        color: '#F1F5F9',
-        position: 'relative',
-        overflow: 'hidden',
-      }}
-    >
-      {/* Particles and form JSX remains similar, but add validation feedback */}
-      {/* ... */}
+    <div className="flex-center" style={{ minHeight: '80vh', padding: '20px' }}>
+      <div className="glass-panel animate-fade-up" style={{ maxWidth: '420px', width: '100%', padding: '40px 30px', borderRadius: '12px' }}>
+        <div style={{ textAlign: 'center', marginBottom: '30px' }}>
+          <h2 className="heading-luxury" style={{ fontSize: '32px', letterSpacing: '2px', marginBottom: '10px' }}>Welcome Back</h2>
+          <p className="text-muted">Sign in to your Jewelora account</p>
+        </div>
+
+        {error && (
+          <div style={{ background: 'rgba(248, 113, 113, 0.1)', borderLeft: '4px solid #F87171', color: '#F87171', padding: '12px 16px', borderRadius: '4px', marginBottom: '24px', fontSize: '14px' }}>
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div>
+            <label style={{ display: 'block', fontSize: '13px', fontWeight: '500', marginBottom: '8px', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '1px' }}>Username</label>
+            <input
+              type="text"
+              className="input-premium"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="Enter your username"
+              required
+            />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: '13px', fontWeight: '500', marginBottom: '8px', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '1px' }}>Password</label>
+            <input
+              type="password"
+              className="input-premium"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              ref={passwordRef}
+              required
+            />
+          </div>
+
+          <button type="submit" className="btn-gold" disabled={isLoading} style={{ width: '100%', padding: '14px', marginTop: '10px' }}>
+            {isLoading ? <span className="spinner" style={{ display: 'inline-block', width: '16px', height: '16px' }}></span> : 'Sign In'}
+          </button>
+        </form>
+
+        <div style={{ textAlign: 'center', marginTop: '30px', fontSize: '14px', color: 'var(--text-secondary)' }}>
+          Don't have an account? <Link to="/register" style={{ color: 'var(--accent-gold)', fontWeight: '500', textDecoration: 'none' }}>Register here</Link>
+        </div>
+      </div>
     </div>
   );
 }

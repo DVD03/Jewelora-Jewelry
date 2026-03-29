@@ -21,9 +21,9 @@ export default function App() {
   return (
     <AuthProvider>
       <Router>
-        <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+        <div className="app-wrapper" style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
           <NavBar />
-          <main style={{ flex: 1 }}>
+          <main style={{ flex: 1, paddingTop: '80px', paddingBottom: '40px' }}>
             <Routes>
               <Route path="/" element={<ProductList />} />
               <Route path="/product/:id" element={<ProductDetails />} />
